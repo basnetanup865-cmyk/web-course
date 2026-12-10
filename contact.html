@@ -1,15 +1,21 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Contact | Kone-Kallio Oy</title>
-  <meta name="description" content="Contact Kone-Kallio Oy in Kurikka: phone, email, yard address and opening hours.">
+  <meta name="description" content="Contact Kone-Kallio for machine rental and delivery in Kurikka.">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
   <header>
-    <a href="index.html"><img src="images/logo.png" alt="Kone-Kallio, machine rental in Kurikka" width="200" height="80"></a>
+    <a href="index.html">
+      <img src="images/logo.png" alt="Kone-Kallio machine rental" width="200" height="80">
+    </a>
     <p>Building and garden machines for rent in Kurikka</p>
+
     <nav aria-label="Main">
       <ul>
         <li><a href="index.html">Home</a></li>
@@ -22,52 +28,109 @@
 
   <main>
     <h1>Contact and opening hours</h1>
-    <p>Call or email to book a machine or ask about delivery.</p>
+    <p>Contact Kone-Kallio for machine rental, booking and delivery enquiries.</p>
 
     <section>
       <h2>Contact details</h2>
       <address>
         Kone-Kallio Oy<br>
         Markku Kallio, rental manager<br>
-        Kurikka<br>
-        <a href="tel:+358400000000">+358 40 000 0000</a><br>
-        <a href="mailto:info@example.com">info@example.com</a>
+        Kurikka, Finland
       </address>
+      <p>Phone and email details are awaiting confirmation.</p>
     </section>
 
     <section id="hours">
       <h2>Opening hours</h2>
+
       <table>
-        <caption>Yard opening hours</caption>
-        <tr>
-          <th scope="col">Day</th>
-          <th scope="col">Open</th>
-        </tr>
-        <tr>
-          <td>Mon–Fri</td>
-          <td>7–17</td>
-        </tr>
-        <tr>
-          <td>Sat</td>
-          <td>9–13</td>
-        </tr>
-        <tr>
-          <td>Sun</td>
-          <td>Closed</td>
-        </tr>
+        <caption>Example yard opening hours</caption>
+        <thead>
+          <tr>
+            <th scope="col">Day</th>
+            <th scope="col">Open</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Monday–Friday</td>
+            <td>07:00–17:00</td>
+          </tr>
+          <tr>
+            <td>Saturday</td>
+            <td>09:00–13:00</td>
+          </tr>
+          <tr>
+            <td>Sunday</td>
+            <td>Closed</td>
+          </tr>
+        </tbody>
       </table>
+      <p><small>Opening hours are subject to confirmation.</small></p>
     </section>
 
     <section>
-      <h2>Delivery</h2>
-      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+      <h2>Delivery and pick-up</h2>
+      <p>We offer local delivery, or you can collect your rented machine from our yard in Kurikka. Delivery costs and availability should be confirmed before booking.</p>
+    </section>
+
+    <section>
+      <h2>Booking request</h2>
+
+      <p>This is a demonstration form. No real booking will be sent.</p>
+
+      <form id="bookingForm">
+
+        <label for="customerName">Full name</label>
+        <input type="text" id="customerName" name="customerName" required>
+
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="phone">Phone number</label>
+        <input type="tel" id="phone" name="phone">
+
+        <label for="machine">Select a machine</label>
+        <select id="machine" name="machine" required>
+          <option value="">Choose a machine</option>
+          <option>Mini excavator 1800 kg</option>
+          <option>Mini excavator 3500 kg</option>
+          <option>Plate compactor</option>
+          <option>Reversible plate compactor</option>
+          <option>Log splitter</option>
+          <option>Garden tiller</option>
+          <option>Stump grinder</option>
+        </select>
+
+        <label for="rentalDate">Rental date</label>
+        <input type="date" id="rentalDate" name="rentalDate" required>
+
+        <label for="delivery">Delivery method</label>
+        <select id="delivery" name="delivery" required>
+          <option value="">Choose a method</option>
+          <option>Pick-up from yard</option>
+          <option>Local delivery</option>
+        </select>
+
+        <label for="message">Additional information</label>
+        <textarea id="message" name="message" rows="5"></textarea>
+
+        <button type="submit">Submit booking request</button>
+
+        <p id="formStatus" role="status"></p>
+
+      </form>
     </section>
   </main>
 
   <footer>
-    <p>Kone-Kallio Oy · Kurikka · <a href="tel:+358400000000">+358 40 000 0000</a> · <a href="mailto:info@example.com">info@example.com</a></p>
+    <p>Kone-Kallio Oy · Kurikka</p>
+    <p><a href="contact.html">Contact information</a></p>
     <p><a href="contact.html#hours">Opening hours</a></p>
     <p><small>&copy; 2026 Kone-Kallio Oy. Student project, SEAMK Client side programming.</small></p>
   </footer>
+
+  <script src="script.js" defer></script>
+
 </body>
 </html>

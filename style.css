@@ -1,0 +1,219 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #f4f6fb;
+  color: #1b2a4a;
+  line-height: 1.6;
+}
+
+header {
+  background-color: #1b2a4a;
+  color: white;
+  padding: 25px;
+  text-align: center;
+}
+
+header img {
+  max-width: 100%;
+  height: auto;
+}
+
+nav ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  padding: 8px;
+}
+
+nav a:hover,
+nav a[aria-current="page"] {
+  border-bottom: 3px solid #e0583b;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 30px 20px;
+}
+
+h1 {
+  font-size: 36px;
+}
+
+h2 {
+  color: #1b2a4a;
+}
+
+section {
+  background-color: white;
+  padding: 25px;
+  margin: 20px 0;
+  border-radius: 8px;
+  border-left: 5px solid #e0583b;
+  box-shadow: 0 2px 8px #00000012;
+}
+
+main a {
+  color: #1b2a4a;
+  font-weight: bold;
+}
+
+a:focus-visible {
+  outline: 3px solid #e0583b;
+  outline-offset: 4px;
+}
+
+footer {
+  background-color: #1b2a4a;
+  color: white;
+  text-align: center;
+  padding: 25px;
+}
+
+footer a {
+  color: white;
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 28px;
+  }
+
+  nav ul {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  main {
+    padding: 15px;
+  }
+
+  section {
+    padding: 18px;
+  }
+}
+
+/* Machine table design */
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+}
+
+caption {
+  font-weight: bold;
+  padding: 15px;
+}
+
+th, td {
+  padding: 12px;
+  border: 1px solid #d5dbe5;
+  text-align: left;
+}
+
+thead {
+  background-color: #1b2a4a;
+  color: white;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f4f6fb;
+}
+
+.available {
+  color: #166534;
+  font-weight: bold;
+}
+
+.booked {
+  color: #b91c1c;
+  font-weight: bold;
+}
+
+input[type="search"] {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #1b2a4a;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+/* Booking form design */
+
+form {
+  max-width: 650px;
+  margin: 20px auto;
+}
+
+form label {
+  display: block;
+  font-weight: bold;
+  margin-top: 15px;
+  margin-bottom: 5px;
+}
+
+form input,
+form select,
+form textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #aab4c4;
+  border-radius: 6px;
+  font: inherit;
+  background-color: white;
+  color: #1b2a4a;
+}
+
+form textarea {
+  resize: vertical;
+}
+
+form button {
+  width: 100%;
+  background-color: #1b2a4a;
+  color: white;
+  padding: 15px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+form button:hover {
+  background-color: #34466b;
+}
+
+form input:focus,
+form select:focus,
+form textarea:focus,
+form button:focus-visible {
+  outline: 3px solid #e0583b;
+  outline-offset: 2px;
+}
+
+#formStatus {
+  color: #166534;
+  font-weight: bold;
+}
