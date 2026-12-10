@@ -31,3 +31,15 @@ Every time I use an AI tool in this course, I note it here.
 | Date | Tool | What I asked | What I used | What I changed or checked myself |
 |---|---|---|---|---|
 | 10.12.2026 | ChatGPT | Help with Git commands and GitHub Pages | Git add, commit and push instructions | Ran the commands myself and checked the updated online home page |
+## E4 – API integration (10.12.2026)
+
+- AI tool: ChatGPT
+- Purpose: Integrate the course API for customer 8, Kone-Kallio Oy.
+- AI assistance: Fetch requests, machine table, search,
+  customer details, loading states and error handling.
+- AI also helped correct JavaScript syntax errors.
+- Testing: Verified 12 machines, search filtering,
+  empty search results, contact details and offline errors.
+- Verified recovery after refreshing the page.
+- Pushed the changes to GitHub and checked the online listing.
+- Loading, retry and pagination tests still need verification.
