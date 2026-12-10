@@ -1,3 +1,4 @@
+
 # AI log
 
 Anup Basnet · SEAMK Client side programming
@@ -8,5 +9,25 @@ Every time I use an AI tool in this course, I note it here.
 
 | Date | Tool | What I asked | What I used | What I changed or checked myself |
 |---|---|---|---|---|
-| 9.11.2026 | Claude | A starter for E1: four HTML pages with the same header, nav and footer, plus plan.md and ai-log.md templates | Page skeletons, plan.md structure | [fill in] |
-| 9.11.2026 | Claude | Fill the starter in for my customer Kone-Kallio Oy from the brief: machine table, contact page, text logo in the Harbour colours, plan.md, and a first look at Ramirent's site | Page content, machine table, logo, plan.md draft | [fill in: e.g. checked Renta and Cramo myself, read the full brief, validated every page] |
+| 9.11.2026 | Claude | A starter for E1: four HTML pages with the same header, nav and footer, plus plan.md and ai-log.md templates | Page skeletons, plan.md structure | Earlier checks not documented |
+| 9.11.2026 | Claude | Fill the starter in for my customer Kone-Kallio Oy from the brief | Page content, machine table, logo and plan.md draft | Earlier checks not documented |
+| 10.12.2026 | ChatGPT | Improve the four HTML pages and remove Lorem ipsum | Updated Home, About, Machines and Contact pages | Replaced the code in VS Code and checked the pages in the browser |
+
+## E2
+
+| Date | Tool | What I asked | What I used | What I changed or checked myself |
+|---|---|---|---|---|
+| 10.12.2026 | ChatGPT | Create CSS using the client's Harbour colours | Shared stylesheet, navigation, sections, tables, form styling and responsive layout | Created style.css and checked the visual appearance in the browser |
+
+## E3
+
+| Date | Tool | What I asked | What I used | What I changed or checked myself |
+|---|---|---|---|---|
+| 10.12.2026 | ChatGPT | Add a machine search feature | JavaScript search and result counter | Tested the search using excavator |
+| 10.12.2026 | ChatGPT | Create a demo booking form | HTML form, CSS styling and JavaScript submit handler | Filled in test information and checked the confirmation message |
+
+## Git and deployment
+
+| Date | Tool | What I asked | What I used | What I changed or checked myself |
+|---|---|---|---|---|
+| 10.12.2026 | ChatGPT | Help with Git commands and GitHub Pages | Git add, commit and push instructions | Ran the commands myself and checked the updated online home page |
