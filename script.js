@@ -1,34 +1,200 @@
 
+const API = "https://vectorsigma.org/briefer/api/v1";
+const CUSTOMER = 8;
+
 const searchInput = document.getElementById("machineSearch");
 const machineTable = document.getElementById("machineTable");
+const machineList = document.getElementById("machineList");
 const searchStatus = document.getElementById("searchStatus");
+const showMore = document.getElementById("showMore");
+const retryMachines = document.getElementById("retryMachines");
 
-if (searchInput && machineTable && searchStatus) {
-  const rows = machineTable.querySelectorAll("tbody tr");
+let machines = [];
+let nextCursor = null;
+let total = 0;
+let loading = false;
+let failed = false;
 
-  function filterMachines() {
-    const query = searchInput.value.trim().toLowerCase();
-    let count = 0;
+// Wait before retrying
 
-    rows.forEach(function (row) {
-      const name = row.cells[0].textContent;
-      const type = row.cells[1].textContent;
-      const text = (name + " " + type).toLowerCase();
-      const matches = text.includes(query);
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
 
-      row.hidden = !matches;
+// Fetch API data with retry handling
 
-      if (matches) {
-        count++;
-      }
-    });
+async function getJSON(url, statusElement) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const response = await fetch(url);
 
-    searchStatus.textContent = count + " machine(s) found.";
+    if (response.status === 429 && attempt < 2) {
+      const seconds = Number(
+        response.headers.get("Retry-After") || 3
+      );
+
+      statusElement.textContent =
+        `Server busy. Trying again in ${seconds} seconds...`;
+
+      await wait(seconds * 1000);
+      continue;
+    }
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    return await response.json();
+  }
+}
+
+// Format prices
+
+function formatPrice(price) {
+  if (price == null) {
+    return "Ask for price";
   }
 
-  searchInput.addEventListener("input", filterMachines);
+  return Number(price).toLocaleString("fi-FI", {
+    style: "currency",
+    currency: "EUR"
+  });
+}
 
-  filterMachines();
+// Format availability dates
+
+function formatDate(date) {
+  if (!date) {
+    return "Ask for availability";
+  }
+
+  return new Date(date + "T12:00")
+    .toLocaleDateString("fi-FI");
+}
+
+// Display machines and apply search
+
+function renderMachines() {
+  const query = searchInput.value.trim().toLowerCase();
+
+  const filtered = machines.filter(machine => {
+    const text = `${machine.name ?? ""} ${machine.type ?? ""}`;
+    return text.toLowerCase().includes(query);
+  });
+
+  machineList.replaceChildren();
+
+  filtered.forEach(machine => {
+    const row = document.createElement("tr");
+
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.textContent = machine.name ?? "Unnamed machine";
+    row.appendChild(name);
+
+    const values = [
+      machine.type ?? "Not specified",
+      machine.weight_kg == null
+        ? "Not specified"
+        : `${machine.weight_kg} kg`,
+      formatPrice(machine.price_day),
+      formatDate(machine.available_from),
+      machine.accessories?.length
+        ? machine.accessories.join(", ")
+        : "None listed"
+    ];
+
+    values.forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    machineList.appendChild(row);
+  });
+
+  if (loading || failed) return;
+
+  if (machines.length === 0) {
+    searchStatus.textContent =
+      "No rental machines are available right now.";
+  } else if (filtered.length === 0) {
+    searchStatus.textContent =
+      "No machines match your search.";
+  } else {
+    searchStatus.textContent =
+      `Showing ${filtered.length} of ${total} machines.`;
+  }
+}
+
+// Load machines from the course API
+
+async function loadMachines(append = false) {
+  if (loading) return;
+
+  loading = true;
+  failed = false;
+
+  searchStatus.textContent = "Loading machines...";
+  machineTable.setAttribute("aria-busy", "true");
+
+  showMore.disabled = true;
+  retryMachines.hidden = true;
+
+  try {
+    const url = new URL(`${API}/items`);
+
+    url.searchParams.set("customer", CUSTOMER);
+
+    if (append && nextCursor) {
+      url.searchParams.set("cursor", nextCursor);
+    }
+
+    const data = await getJSON(url, searchStatus);
+
+    machines = append
+      ? [...machines, ...data.items]
+      : data.items;
+
+    total = data.total ?? machines.length;
+    nextCursor = data.next ?? null;
+
+    showMore.hidden = !nextCursor;
+
+  } catch (error) {
+    failed = true;
+
+    searchStatus.textContent =
+      "Machines could not be loaded. Please try again.";
+
+    retryMachines.hidden = false;
+    console.error(error);
+
+  } finally {
+    loading = false;
+
+    machineTable.removeAttribute("aria-busy");
+    showMore.disabled = false;
+
+    renderMachines();
+  }
+}
+
+// Machine page events
+
+if (searchInput && machineTable && machineList &&
+    searchStatus && showMore && retryMachines) {
+
+  searchInput.addEventListener("input", renderMachines);
+
+  showMore.addEventListener("click", () => {
+    loadMachines(true);
+  });
+
+  retryMachines.addEventListener("click", () => {
+    loadMachines(false);
+  });
+
+  loadMachines();
 }
 
 // Booking form
@@ -45,4 +211,97 @@ if (bookingForm && formStatus) {
 
     bookingForm.reset();
   });
+}
+
+// Customer details from the course API
+
+const customerDetails = document.getElementById("customerDetails");
+const customerStatus = document.getElementById("customerStatus");
+const openingHours = document.getElementById("openingHours");
+const retryCustomer = document.getElementById("retryCustomer");
+
+async function loadCustomer() {
+  customerStatus.textContent = "Loading contact details...";
+  retryCustomer.hidden = true;
+  retryCustomer.disabled = true;
+
+  customerDetails.setAttribute("aria-busy", "true");
+
+  try {
+    const url = new URL(`${API}/customer`);
+
+    url.searchParams.set("customer", CUSTOMER);
+
+    const data = await getJSON(url, customerStatus);
+
+    customerDetails.replaceChildren();
+
+    const details = [
+      data.company,
+      data.contact,
+      data.address,
+      data.town
+    ];
+
+    details.forEach(detail => {
+      if (detail) {
+        const line = document.createElement("div");
+        line.textContent = detail;
+        customerDetails.appendChild(line);
+      }
+    });
+
+    openingHours.replaceChildren();
+
+    const hours = data.hours ?? [];
+
+    hours.forEach(hour => {
+      const row = document.createElement("tr");
+
+      const day = document.createElement("td");
+      day.textContent = hour.days ?? "Not specified";
+
+      const time = document.createElement("td");
+
+      time.textContent = hour.open && hour.close
+        ? `${hour.open}–${hour.close}`
+        : "Ask for opening hours";
+
+      row.append(day, time);
+      openingHours.appendChild(row);
+    });
+
+    if (hours.length === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+
+      cell.colSpan = 2;
+      cell.textContent = "Opening hours are not available.";
+
+      row.appendChild(cell);
+      openingHours.appendChild(row);
+    }
+
+    customerStatus.textContent =
+      "Contact details loaded successfully.";
+
+  } catch (error) {
+    customerStatus.textContent =
+      "Contact details could not be loaded. Please try again.";
+
+    retryCustomer.hidden = false;
+    console.error(error);
+
+  } finally {
+    retryCustomer.disabled = false;
+    customerDetails.removeAttribute("aria-busy");
+  }
+}
+
+if (customerDetails && customerStatus &&
+    openingHours && retryCustomer) {
+
+  retryCustomer.addEventListener("click", loadCustomer);
+
+  loadCustomer();
 }

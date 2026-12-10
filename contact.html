@@ -32,11 +32,15 @@
 
     <section>
       <h2>Contact details</h2>
-      <address>
-        Kone-Kallio Oy<br>
-        Markku Kallio, rental manager<br>
-        Kurikka, Finland
-      </address>
+
+      <p id="customerStatus" role="status">Loading contact details...</p>
+
+      <address id="customerDetails"></address>
+
+      <button type="button" id="retryCustomer" hidden>
+        Try again
+      </button>
+
       <p>Phone and email details are awaiting confirmation.</p>
     </section>
 
@@ -44,29 +48,17 @@
       <h2>Opening hours</h2>
 
       <table>
-        <caption>Example yard opening hours</caption>
+        <caption>Yard opening hours</caption>
         <thead>
           <tr>
             <th scope="col">Day</th>
             <th scope="col">Open</th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td>Monday–Friday</td>
-            <td>07:00–17:00</td>
-          </tr>
-          <tr>
-            <td>Saturday</td>
-            <td>09:00–13:00</td>
-          </tr>
-          <tr>
-            <td>Sunday</td>
-            <td>Closed</td>
-          </tr>
-        </tbody>
+        <tbody id="openingHours"></tbody>
       </table>
-      <p><small>Opening hours are subject to confirmation.</small></p>
+
+      <p><small>Opening hours are provided by the course API.</small></p>
     </section>
 
     <section>
@@ -93,13 +85,13 @@
         <label for="machine">Select a machine</label>
         <select id="machine" name="machine" required>
           <option value="">Choose a machine</option>
-          <option>Mini excavator 1800 kg</option>
-          <option>Mini excavator 3500 kg</option>
           <option>Plate compactor</option>
-          <option>Reversible plate compactor</option>
-          <option>Log splitter</option>
-          <option>Garden tiller</option>
-          <option>Stump grinder</option>
+          <option>Floor grinder</option>
+          <option>Generator 6 kVA</option>
+          <option>Mini excavator 1.8 t</option>
+          <option>Excavator 5 t</option>
+          <option>Boom lift 12 m</option>
+          <option>Other machine</option>
         </select>
 
         <label for="rentalDate">Rental date</label>

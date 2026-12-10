@@ -37,82 +37,33 @@
       <label for="machineSearch">Search machines:</label>
       <input type="search" id="machineSearch" placeholder="Search by name or type">
 
-      <p id="searchStatus" aria-live="polite"></p>
+      <p id="searchStatus" role="status" aria-live="polite">Loading machines...</p>
 
       <div class="table-wrapper" tabindex="0" role="region" aria-label="Rental machine table">
         <table id="machineTable">
-          <caption>Example rental machine list</caption>
+          <caption>Rental machines from the course API</caption>
           <thead>
             <tr>
               <th scope="col">Machine</th>
               <th scope="col">Type</th>
               <th scope="col">Weight</th>
               <th scope="col">Price per day</th>
-              <th scope="col">Availability</th>
+              <th scope="col">Available from</th>
+              <th scope="col">Accessories</th>
             </tr>
           </thead>
 
-          <tbody>
-            <tr>
-              <th scope="row">Mini excavator</th>
-              <td>Earthworks</td>
-              <td>1 800 kg</td>
-              <td>120 €</td>
-              <td class="available">Available</td>
-            </tr>
+          <tbody id="machineList"></tbody>
 
-            <tr>
-              <th scope="row">Mini excavator</th>
-              <td>Earthworks</td>
-              <td>3 500 kg</td>
-              <td>190 €</td>
-              <td class="booked">Booked</td>
-            </tr>
-
-            <tr>
-              <th scope="row">Plate compactor</th>
-              <td>Groundwork</td>
-              <td>90 kg</td>
-              <td>45 €</td>
-              <td class="available">Available</td>
-            </tr>
-
-            <tr>
-              <th scope="row">Reversible plate compactor</th>
-              <td>Groundwork</td>
-              <td>400 kg</td>
-              <td>85 €</td>
-              <td class="available">Available</td>
-            </tr>
-
-            <tr>
-              <th scope="row">Log splitter, 10 t</th>
-              <td>Garden and wood</td>
-              <td>110 kg</td>
-              <td>50 €</td>
-              <td class="booked">Booked</td>
-            </tr>
-
-            <tr>
-              <th scope="row">Garden tiller</th>
-              <td>Garden and wood</td>
-              <td>60 kg</td>
-              <td>40 €</td>
-              <td class="available">Available</td>
-            </tr>
-
-            <tr>
-              <th scope="row">Stump grinder</th>
-              <td>Garden and wood</td>
-              <td>150 kg</td>
-              <td>95 €</td>
-              <td class="available">Available</td>
-            </tr>
-          </tbody>
         </table>
       </div>
 
-      <p><small>These are example prices and availability, not live rental data.</small></p>
+      <p>
+        <button type="button" id="showMore" hidden>Show more</button>
+        <button type="button" id="retryMachines" hidden>Try again</button>
+      </p>
+
+      <p><small>Machine information is provided by the course API. Contact us to confirm rental details.</small></p>
     </section>
 
     <section>
