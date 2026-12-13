@@ -1,6 +1,9 @@
-
+﻿
 const API = "https://vectorsigma.org/briefer/api/v1";
 const CUSTOMER = 8;
+
+// Temporary testing mode
+const TEST_MODE = "";
 
 const searchInput = document.getElementById("machineSearch");
 const machineTable = document.getElementById("machineTable");
@@ -15,13 +18,9 @@ let total = 0;
 let loading = false;
 let failed = false;
 
-// Wait before retrying
-
 function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
-
-// Fetch API data with retry handling
 
 async function getJSON(url, statusElement) {
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -47,8 +46,6 @@ async function getJSON(url, statusElement) {
   }
 }
 
-// Format prices
-
 function formatPrice(price) {
   if (price == null) {
     return "Ask for price";
@@ -60,8 +57,6 @@ function formatPrice(price) {
   });
 }
 
-// Format availability dates
-
 function formatDate(date) {
   if (!date) {
     return "Ask for availability";
@@ -70,8 +65,6 @@ function formatDate(date) {
   return new Date(date + "T12:00")
     .toLocaleDateString("fi-FI");
 }
-
-// Display machines and apply search
 
 function renderMachines() {
   const query = searchInput.value.trim().toLowerCase();
@@ -93,11 +86,15 @@ function renderMachines() {
 
     const values = [
       machine.type ?? "Not specified",
+
       machine.weight_kg == null
         ? "Not specified"
         : `${machine.weight_kg} kg`,
+
       formatPrice(machine.price_day),
+
       formatDate(machine.available_from),
+
       machine.accessories?.length
         ? machine.accessories.join(", ")
         : "None listed"
@@ -126,8 +123,6 @@ function renderMachines() {
   }
 }
 
-// Load machines from the course API
-
 async function loadMachines(append = false) {
   if (loading) return;
 
@@ -144,6 +139,10 @@ async function loadMachines(append = false) {
     const url = new URL(`${API}/items`);
 
     url.searchParams.set("customer", CUSTOMER);
+
+    if (TEST_MODE) {
+      url.searchParams.set("simulate", TEST_MODE);
+    }
 
     if (append && nextCursor) {
       url.searchParams.set("cursor", nextCursor);
@@ -179,10 +178,10 @@ async function loadMachines(append = false) {
   }
 }
 
-// Machine page events
-
 if (searchInput && machineTable && machineList &&
     searchStatus && showMore && retryMachines) {
+
+  searchStatus.setAttribute("role", "status");
 
   searchInput.addEventListener("input", renderMachines);
 
@@ -213,7 +212,7 @@ if (bookingForm && formStatus) {
   });
 }
 
-// Customer details from the course API
+// Customer details
 
 const customerDetails = document.getElementById("customerDetails");
 const customerStatus = document.getElementById("customerStatus");
@@ -222,6 +221,7 @@ const retryCustomer = document.getElementById("retryCustomer");
 
 async function loadCustomer() {
   customerStatus.textContent = "Loading contact details...";
+
   retryCustomer.hidden = true;
   retryCustomer.disabled = true;
 
@@ -264,7 +264,7 @@ async function loadCustomer() {
       const time = document.createElement("td");
 
       time.textContent = hour.open && hour.close
-        ? `${hour.open}–${hour.close}`
+        ? `${hour.open}â€“${hour.close}`
         : "Ask for opening hours";
 
       row.append(day, time);
@@ -301,7 +301,13 @@ async function loadCustomer() {
 if (customerDetails && customerStatus &&
     openingHours && retryCustomer) {
 
+  customerStatus.setAttribute("role", "status");
+
   retryCustomer.addEventListener("click", loadCustomer);
 
   loadCustomer();
 }
+
+
+
+
