@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, Routes, Route, useParams } from 'react-router-dom'
-import { fetchMachines } from './api'
+import { useMachines } from './useMachines'
 import type { Machine } from './types'
 
 function MachineRow({ machine }: { machine: Machine }) {
@@ -52,36 +52,19 @@ function MachineDetails({ machines }: { machines: Machine[] }) {
 }
 
 function App() {
-  const [machines, setMachines] = useState<Machine[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
   const [search, setSearch] = useState('')
-  const [attempt, setAttempt] = useState(0)
 
-  useEffect(() => {
-    let active = true
+  const {
+    data,
+    isPending,
+    isError,
+    isFetching,
+    isPaused,
+    failureCount,
+    refetch,
+  } = useMachines()
 
-    fetchMachines()
-      .then(data => {
-        if (active) setMachines(data.items)
-      })
-      .catch(() => {
-        if (active) setError('Could not load machines.')
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [attempt])
-
-  function retry() {
-    setError('')
-    setLoading(true)
-    setAttempt(previous => previous + 1)
-  }
+  const machines = data?.items ?? []
 
   const filteredMachines = machines.filter(machine =>
     `${machine.name} ${machine.type}`
@@ -93,6 +76,7 @@ function App() {
     <>
       <header>
         <p className="brand">Kone-Kallio Oy</p>
+
         <nav aria-label="Main navigation">
           <ul>
             <li><a href="../index.html">Home</a></li>
@@ -103,23 +87,47 @@ function App() {
         </nav>
       </header>
 
-      <main aria-busy={loading}>
-        {loading && (
+      <main aria-busy={isFetching}>
+
+        {isPaused && (
+          <p role="status">
+            No network connection. Waiting to reconnect.
+          </p>
+        )}
+
+        {isPending && (
           <>
             <h1>Rental machines</h1>
-            <p role="status">Loading machines...</p>
+            <p role="status">
+              {failureCount > 0
+                ? 'Could not load machines. Retrying...'
+                : 'Loading machines...'}
+            </p>
           </>
         )}
 
-        {error && (
+        {isError && (
           <>
-            <h1>Rental machines</h1>
-            <p role="alert">{error}</p>
-            <button type="button" onClick={retry}>Try again</button>
+            {!data && <h1>Rental machines</h1>}
+            <p role="alert">
+              Could not load machines. Please try again.
+            </p>
+
+            <button
+              type="button"
+              disabled={isFetching}
+              onClick={() => void refetch()}
+            >
+              Try again
+            </button>
           </>
         )}
 
-        {!loading && !error && (
+        {isFetching && !isPending && (
+          <p role="status">Updating machines...</p>
+        )}
+
+        {data && (
           <Routes>
             <Route
               path="/"
@@ -128,7 +136,8 @@ function App() {
                   <h1>Rental machines</h1>
 
                   <p>
-                    Compare machines by weight, daily price and availability.
+                    Compare machines by weight, daily price
+                    and availability.
                   </p>
 
                   <label htmlFor="machineSearch">
@@ -157,6 +166,7 @@ function App() {
                         <caption>
                           Rental machines from the course API
                         </caption>
+
                         <thead>
                           <tr>
                             <th scope="col">Machine</th>
@@ -167,9 +177,13 @@ function App() {
                             <th scope="col">Accessories</th>
                           </tr>
                         </thead>
+
                         <tbody>
                           {filteredMachines.map(machine => (
-                            <MachineRow key={machine.id} machine={machine} />
+                            <MachineRow
+                              key={machine.id}
+                              machine={machine}
+                            />
                           ))}
                         </tbody>
                       </table>
