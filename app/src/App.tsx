@@ -1,0 +1,207 @@
+import { useEffect, useState } from 'react'
+import { Link, Routes, Route, useParams } from 'react-router-dom'
+import { fetchMachines } from './api'
+import type { Machine } from './types'
+
+function MachineRow({ machine }: { machine: Machine }) {
+  return (
+    <tr>
+      <td>
+        <Link to={`/item/${machine.id}`}>
+          {machine.name}
+        </Link>
+      </td>
+      <td>{machine.type}</td>
+      <td>{machine.weight_kg} kg</td>
+      <td>{machine.price_day} €</td>
+      <td>{machine.available_from}</td>
+      <td>{machine.accessories?.join(', ') || 'None listed'}</td>
+    </tr>
+  )
+}
+
+function MachineDetails({ machines }: { machines: Machine[] }) {
+  const { id } = useParams()
+  const machine = machines.find(item => String(item.id) === id)
+
+  if (!machine) {
+    return (
+      <section>
+        <h1>Machine not found</h1>
+        <Link to="/">Back to machines</Link>
+      </section>
+    )
+  }
+
+  return (
+    <section>
+      <h1>{machine.name}</h1>
+      <p>Type: {machine.type}</p>
+      <p>Weight: {machine.weight_kg} kg</p>
+      <p>Price per day: {machine.price_day} €</p>
+      <p>Available from: {machine.available_from}</p>
+      <p>
+        Accessories: {machine.accessories?.join(', ') || 'None listed'}
+      </p>
+      <p>
+        <a href="../contact.html">Booking enquiries</a>
+      </p>
+      <Link to="/">Back to machines</Link>
+    </section>
+  )
+}
+
+function App() {
+  const [machines, setMachines] = useState<Machine[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let active = true
+
+    fetchMachines()
+      .then(data => {
+        if (active) setMachines(data.items)
+      })
+      .catch(() => {
+        if (active) setError('Could not load machines.')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [attempt])
+
+  function retry() {
+    setError('')
+    setLoading(true)
+    setAttempt(previous => previous + 1)
+  }
+
+  const filteredMachines = machines.filter(machine =>
+    `${machine.name} ${machine.type}`
+      .toLowerCase()
+      .includes(search.trim().toLowerCase())
+  )
+
+  return (
+    <>
+      <header>
+        <p className="brand">Kone-Kallio Oy</p>
+        <nav aria-label="Main navigation">
+          <ul>
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="../about.html">About</a></li>
+            <li><Link to="/" aria-current="page">Machines</Link></li>
+            <li><a href="../contact.html">Contact</a></li>
+          </ul>
+        </nav>
+      </header>
+
+      <main aria-busy={loading}>
+        {loading && (
+          <>
+            <h1>Rental machines</h1>
+            <p role="status">Loading machines...</p>
+          </>
+        )}
+
+        {error && (
+          <>
+            <h1>Rental machines</h1>
+            <p role="alert">{error}</p>
+            <button type="button" onClick={retry}>Try again</button>
+          </>
+        )}
+
+        {!loading && !error && (
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <section>
+                  <h1>Rental machines</h1>
+
+                  <p>
+                    Compare machines by weight, daily price and availability.
+                  </p>
+
+                  <label htmlFor="machineSearch">
+                    Search machines by name or type
+                  </label>
+
+                  <input
+                    id="machineSearch"
+                    type="search"
+                    placeholder="Search machines..."
+                    value={search}
+                    onChange={event => setSearch(event.target.value)}
+                  />
+
+                  <p role="status">
+                    Showing {filteredMachines.length} of {machines.length} machines.
+                  </p>
+
+                  {filteredMachines.length === 0 && (
+                    <p>No machines found.</p>
+                  )}
+
+                  {filteredMachines.length > 0 && (
+                    <div className="table-wrapper">
+                      <table>
+                        <caption>
+                          Rental machines from the course API
+                        </caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Machine</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Weight</th>
+                            <th scope="col">Price per day</th>
+                            <th scope="col">Available from</th>
+                            <th scope="col">Accessories</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {filteredMachines.map(machine => (
+                            <MachineRow key={machine.id} machine={machine} />
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              }
+            />
+
+            <Route
+              path="/item/:id"
+              element={<MachineDetails machines={machines} />}
+            />
+
+            <Route
+              path="*"
+              element={
+                <section>
+                  <h1>Page not found</h1>
+                  <Link to="/">Back to machines</Link>
+                </section>
+              }
+            />
+          </Routes>
+        )}
+      </main>
+
+      <footer>
+        <p>Kone-Kallio Oy | Kurikka, Finland</p>
+      </footer>
+    </>
+  )
+}
+
+export default App

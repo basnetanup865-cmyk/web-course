@@ -42,4 +42,18 @@ Every time I use an AI tool in this course, I note it here.
   empty search results, contact details and offline errors.
 - Verified recovery after refreshing the page.
 - Pushed the changes to GitHub and checked the online listing.
-- Loading, retry and pagination tests still need verification.
+- Loading, retry and pagination tests still need verification.## E5 – React and TypeScript (13.12.2026)
+
+- AI tool: ChatGPT
+- Purpose: Rebuild the machine listing using React and TypeScript.
+- AI assistance: Components, typed props, API integration,
+  search, routing, CSS and GitHub Actions configuration.
+- Existing HTML pages were retained.
+- npm install reported zero vulnerabilities.
+- ESLint and TypeScript compilation passed.
+- Production build completed successfully.
+- Original JavaScript size: 7.588 kB.
+- React JavaScript size: 264.44 kB.
+- React gzip size: 84.25 kB.
+- Build time: 1.53 seconds.
+- Online deployment and browser testing are pending.
