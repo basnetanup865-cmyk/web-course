@@ -1,7 +1,6 @@
 ﻿const API = "https://vectorsigma.org/briefer/api/v1";
 const CUSTOMER = 8;
 
-// Temporary testing mode
 const TEST_MODE = "";
 
 const searchInput = document.getElementById("machineSearch");
@@ -419,22 +418,23 @@ async function loadCampaign() {
 loadCampaign();
 
 // E8 - Advanced technology
-// Progressive Web App and Service Worker
+// Service Worker registration
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(registration => {
-        console.log(
-          "Service Worker registered:",
-          registration.scope
-        );
-      })
-      .catch(error => {
-        console.warn(
-          "Service Worker registration failed:",
-          error
-        );
-      });
-  });
+  navigator.serviceWorker.register(
+    "/web-course/sw.js",
+    { scope: "/web-course/" }
+  )
+    .then(registration => {
+      console.log(
+        "Service Worker registered successfully:",
+        registration.scope
+      );
+    })
+    .catch(error => {
+      console.error(
+        "Service Worker registration failed:",
+        error
+      );
+    });
 }
