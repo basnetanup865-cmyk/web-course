@@ -3,6 +3,13 @@ import { Link, Routes, Route, useParams } from 'react-router-dom'
 import { useMachines } from './useMachines'
 import type { Machine } from './types'
 
+type SortOrder =
+  | 'default'
+  | 'price-asc'
+  | 'price-desc'
+  | 'weight-asc'
+  | 'weight-desc'
+
 function MachineRow({ machine }: { machine: Machine }) {
   return (
     <tr>
@@ -53,6 +60,8 @@ function MachineDetails({ machines }: { machines: Machine[] }) {
 
 function App() {
   const [search, setSearch] = useState('')
+  const [sortOrder, setSortOrder] =
+    useState<SortOrder>('default')
 
   const {
     data,
@@ -71,6 +80,26 @@ function App() {
       .toLowerCase()
       .includes(search.trim().toLowerCase())
   )
+
+  // Week 5 client change request: price and weight sorting
+  const sortedMachines = [...filteredMachines].sort((a, b) => {
+    switch (sortOrder) {
+      case 'price-asc':
+        return a.price_day - b.price_day
+
+      case 'price-desc':
+        return b.price_day - a.price_day
+
+      case 'weight-asc':
+        return a.weight_kg - b.weight_kg
+
+      case 'weight-desc':
+        return b.weight_kg - a.weight_kg
+
+      default:
+        return 0
+    }
+  })
 
   return (
     <>
@@ -140,27 +169,69 @@ function App() {
                     and availability.
                   </p>
 
-                  <label htmlFor="machineSearch">
-                    Search machines by name or type
-                  </label>
+                  <div className="machine-controls">
+                    <div>
+                      <label htmlFor="machineSearch">
+                        Search machines by name or type
+                      </label>
 
-                  <input
-                    id="machineSearch"
-                    type="search"
-                    placeholder="Search machines..."
-                    value={search}
-                    onChange={event => setSearch(event.target.value)}
-                  />
+                      <input
+                        id="machineSearch"
+                        type="search"
+                        placeholder="Search machines..."
+                        value={search}
+                        onChange={event =>
+                          setSearch(event.target.value)
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="machineSort">
+                        Sort machines by
+                      </label>
+
+                      <select
+                        id="machineSort"
+                        value={sortOrder}
+                        onChange={event =>
+                          setSortOrder(
+                            event.target.value as SortOrder
+                          )
+                        }
+                      >
+                        <option value="default">
+                          Default order
+                        </option>
+
+                        <option value="price-asc">
+                          Price: Low to high
+                        </option>
+
+                        <option value="price-desc">
+                          Price: High to low
+                        </option>
+
+                        <option value="weight-asc">
+                          Weight: Lightest first
+                        </option>
+
+                        <option value="weight-desc">
+                          Weight: Heaviest first
+                        </option>
+                      </select>
+                    </div>
+                  </div>
 
                   <p role="status">
-                    Showing {filteredMachines.length} of {machines.length} machines.
+                    Showing {sortedMachines.length} of {machines.length} machines.
                   </p>
 
-                  {filteredMachines.length === 0 && (
+                  {sortedMachines.length === 0 && (
                     <p>No machines found.</p>
                   )}
 
-                  {filteredMachines.length > 0 && (
+                  {sortedMachines.length > 0 && (
                     <div className="table-wrapper">
                       <table>
                         <caption>
@@ -179,7 +250,7 @@ function App() {
                         </thead>
 
                         <tbody>
-                          {filteredMachines.map(machine => (
+                          {sortedMachines.map(machine => (
                             <MachineRow
                               key={machine.id}
                               machine={machine}

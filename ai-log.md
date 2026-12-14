@@ -68,3 +68,12 @@ Every time I use an AI tool in this course, I note it here.
 - Added error handling for API failures.
 - Campaign testing is pending.
 - Implementation completed outside the original live session.
+## E8 – Client change request (14.12.2026)
+
+- AI tool: ChatGPT
+- Client: Kone-Kallio Oy, customer 8.
+- Requirement: Customers want to sort by price and weight.
+- Added ascending and descending price sorting.
+- Added ascending and descending weight sorting.
+- Preserved existing search and TanStack Query functionality.
+- Added responsive styling for search and sorting controls.
