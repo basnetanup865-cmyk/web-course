@@ -307,7 +307,80 @@ if (customerDetails && customerStatus &&
 
   loadCustomer();
 }
+// E7 - Campaign feature
+async function loadCampaign() {
+  const promo = document.getElementById("promo");
 
+  if (!promo) return;
+
+  try {
+    const response = await fetch(
+      "https://vectorsigma.org/briefer/api/v1/promo?customer=8"
+    );
+
+    if (!response.ok) {
+      throw new Error("Campaign unavailable");
+    }
+
+    const campaign = await response.json();
+
+    promo.replaceChildren();
+    promo.dataset.id = campaign.id;
+    promo.dataset.revealed = "false";
+
+    const storageKey = `promo-8-${campaign.id}`;
+
+    if (campaign.title && campaign.title.trim()) {
+      const heading = document.createElement("h2");
+      heading.textContent = campaign.title;
+      promo.appendChild(heading);
+    }
+
+    const description = document.createElement("p");
+    description.textContent = campaign.text;
+    promo.appendChild(description);
+
+    const code = document.createElement("p");
+    code.textContent = campaign.code;
+    code.hidden = true;
+    promo.appendChild(code);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Reveal campaign code";
+    promo.appendChild(button);
+
+    function revealCode() {
+      code.hidden = false;
+      promo.dataset.revealed = "true";
+      button.remove();
+
+      try {
+        localStorage.setItem(storageKey, "true");
+      } catch {
+        // The campaign still works without storage.
+      }
+    }
+
+    button.addEventListener("click", revealCode);
+
+    try {
+      if (localStorage.getItem(storageKey) === "true") {
+        revealCode();
+      }
+    } catch {
+      // Storage is unavailable.
+    }
+
+    promo.hidden = false;
+
+  } catch (error) {
+    promo.hidden = true;
+    console.warn("Campaign could not be loaded:", error);
+  }
+}
+
+loadCampaign();
 
 
 

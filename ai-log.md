@@ -57,3 +57,14 @@ Every time I use an AI tool in this course, I note it here.
 - React gzip size: 84.25 kB.
 - Build time: 1.53 seconds.
 - Online deployment and browser testing are pending.
+## E7 – Campaign feature (14.12.2026)
+
+- AI tool: ChatGPT
+- Purpose: Implement the campaign feature for Kone-Kallio Oy.
+- AI assistance: HTML, CSS, API integration and JavaScript.
+- Implemented campaign code reveal using a button.
+- Used localStorage to remember revealed campaign codes.
+- Used textContent for safe API data rendering.
+- Added error handling for API failures.
+- Campaign testing is pending.
+- Implementation completed outside the original live session.

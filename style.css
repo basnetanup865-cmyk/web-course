@@ -217,3 +217,34 @@ form button:focus-visible {
   color: #166534;
   font-weight: bold;
 }
+/* E7 - Campaign */
+#promo {
+  background-color: #ffffff;
+  border: 2px solid #e0583b;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 24px 0;
+}
+
+#promo button {
+  background-color: #1b2a4a;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+#promo button:hover {
+  background-color: #34466b;
+}
+
+#promo[data-revealed="true"] p:last-child {
+  font-weight: bold;
+  color: #1b2a4a;
+}
+
+#promo [hidden],
+#promo[hidden] {
+  display: none;
+}
