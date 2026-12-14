@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "Kone-Kallio Oy Machine Rental",
+  "short_name": "Kone-Kallio",
+  "description": "Machine rental in Kurikka, Finland",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#1b2a4a",
+  "lang": "en"
+}

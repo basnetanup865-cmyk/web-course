@@ -1,5 +1,4 @@
-﻿
-const API = "https://vectorsigma.org/briefer/api/v1";
+﻿const API = "https://vectorsigma.org/briefer/api/v1";
 const CUSTOMER = 8;
 
 // Temporary testing mode
@@ -65,6 +64,8 @@ function formatDate(date) {
   return new Date(date + "T12:00")
     .toLocaleDateString("fi-FI");
 }
+
+// E4 - Machine listing
 
 function renderMachines() {
   const query = searchInput.value.trim().toLowerCase();
@@ -178,9 +179,14 @@ async function loadMachines(append = false) {
   }
 }
 
-if (searchInput && machineTable && machineList &&
-    searchStatus && showMore && retryMachines) {
-
+if (
+  searchInput &&
+  machineTable &&
+  machineList &&
+  searchStatus &&
+  showMore &&
+  retryMachines
+) {
   searchStatus.setAttribute("role", "status");
 
   searchInput.addEventListener("input", renderMachines);
@@ -196,7 +202,7 @@ if (searchInput && machineTable && machineList &&
   loadMachines();
 }
 
-// Booking form
+// E3 - Booking form
 
 const bookingForm = document.getElementById("bookingForm");
 const formStatus = document.getElementById("formStatus");
@@ -212,12 +218,19 @@ if (bookingForm && formStatus) {
   });
 }
 
-// Customer details
+// E4 - Customer details
 
-const customerDetails = document.getElementById("customerDetails");
-const customerStatus = document.getElementById("customerStatus");
-const openingHours = document.getElementById("openingHours");
-const retryCustomer = document.getElementById("retryCustomer");
+const customerDetails =
+  document.getElementById("customerDetails");
+
+const customerStatus =
+  document.getElementById("customerStatus");
+
+const openingHours =
+  document.getElementById("openingHours");
+
+const retryCustomer =
+  document.getElementById("retryCustomer");
 
 async function loadCustomer() {
   customerStatus.textContent = "Loading contact details...";
@@ -264,7 +277,7 @@ async function loadCustomer() {
       const time = document.createElement("td");
 
       time.textContent = hour.open && hour.close
-        ? `${hour.open}â€“${hour.close}`
+        ? `${hour.open} - ${hour.close}`
         : "Ask for opening hours";
 
       row.append(day, time);
@@ -276,7 +289,8 @@ async function loadCustomer() {
       const cell = document.createElement("td");
 
       cell.colSpan = 2;
-      cell.textContent = "Opening hours are not available.";
+      cell.textContent =
+        "Opening hours are not available.";
 
       row.appendChild(cell);
       openingHours.appendChild(row);
@@ -298,25 +312,32 @@ async function loadCustomer() {
   }
 }
 
-if (customerDetails && customerStatus &&
-    openingHours && retryCustomer) {
-
+if (
+  customerDetails &&
+  customerStatus &&
+  openingHours &&
+  retryCustomer
+) {
   customerStatus.setAttribute("role", "status");
 
   retryCustomer.addEventListener("click", loadCustomer);
 
   loadCustomer();
 }
+
 // E7 - Campaign feature
+
 async function loadCampaign() {
   const promo = document.getElementById("promo");
 
   if (!promo) return;
 
   try {
-    const response = await fetch(
-      "https://vectorsigma.org/briefer/api/v1/promo?customer=8"
-    );
+    const url = new URL(`${API}/promo`);
+
+    url.searchParams.set("customer", CUSTOMER);
+
+    const response = await fetch(url);
 
     if (!response.ok) {
       throw new Error("Campaign unavailable");
@@ -325,40 +346,51 @@ async function loadCampaign() {
     const campaign = await response.json();
 
     promo.replaceChildren();
+
     promo.dataset.id = campaign.id;
     promo.dataset.revealed = "false";
 
-    const storageKey = `promo-8-${campaign.id}`;
+    const storageKey = `promo-${CUSTOMER}-${campaign.id}`;
 
     if (campaign.title && campaign.title.trim()) {
       const heading = document.createElement("h2");
+
       heading.textContent = campaign.title;
+
       promo.appendChild(heading);
     }
 
     const description = document.createElement("p");
+
     description.textContent = campaign.text;
+
     promo.appendChild(description);
 
     const code = document.createElement("p");
+
     code.textContent = campaign.code;
     code.hidden = true;
+
     promo.appendChild(code);
 
     const button = document.createElement("button");
+
     button.type = "button";
     button.textContent = "Reveal campaign code";
+
     promo.appendChild(button);
 
     function revealCode() {
       code.hidden = false;
+
       promo.dataset.revealed = "true";
+
       button.remove();
 
       try {
         localStorage.setItem(storageKey, "true");
       } catch {
-        // The campaign still works without storage.
+        // Campaign works even without storage.
       }
     }
 
@@ -376,11 +408,33 @@ async function loadCampaign() {
 
   } catch (error) {
     promo.hidden = true;
-    console.warn("Campaign could not be loaded:", error);
+
+    console.warn(
+      "Campaign could not be loaded:",
+      error
+    );
   }
 }
 
 loadCampaign();
 
+// E8 - Advanced technology
+// Progressive Web App and Service Worker
 
-
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(registration => {
+        console.log(
+          "Service Worker registered:",
+          registration.scope
+        );
+      })
+      .catch(error => {
+        console.warn(
+          "Service Worker registration failed:",
+          error
+        );
+      });
+  });
+}

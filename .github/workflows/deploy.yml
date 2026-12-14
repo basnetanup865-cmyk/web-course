@@ -47,6 +47,7 @@ jobs:
           mkdir -p site/listing
           cp index.html about.html listing.html contact.html site/
           cp style.css script.js site/
+          cp manifest.webmanifest sw.js site/
           cp -r images site/
           cp -r app/dist/. site/listing/
           touch site/.nojekyll
