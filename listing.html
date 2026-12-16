@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,20 +6,23 @@
   <title>Machines | Kone-Kallio Oy</title>
   <meta name="description" content="Compare rental machines by weight, daily price and availability.">
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
+
 <body>
 
   <header>
     <a href="index.html">
       <img src="images/logo.png" alt="Kone-Kallio machine rental" width="200" height="80">
     </a>
+
     <p>Building and garden machines for rent in Kurikka</p>
 
     <nav aria-label="Main">
       <ul>
         <li><a href="index.html">Home</a></li>
         <li><a href="about.html">About us</a></li>
-        <li><a href="listing.html" aria-current="page">Machines</a></li>
+        <li><a href="listing/" aria-current="page">Machines</a></li>
         <li><a href="contact.html">Contact</a></li>
       </ul>
     </nav>
@@ -35,13 +37,19 @@
       <h2>Find a machine</h2>
 
       <label for="machineSearch">Search machines:</label>
+
       <input type="search" id="machineSearch" placeholder="Search by name or type">
 
-      <p id="searchStatus" role="status" aria-live="polite">Loading machines...</p>
+      <p id="searchStatus" role="status" aria-live="polite">
+        Loading machines...
+      </p>
 
       <div class="table-wrapper" tabindex="0" role="region" aria-label="Rental machine table">
+
         <table id="machineTable">
+
           <caption>Rental machines from the course API</caption>
+
           <thead>
             <tr>
               <th scope="col">Machine</th>
@@ -56,21 +64,33 @@
           <tbody id="machineList"></tbody>
 
         </table>
+
       </div>
 
       <p>
-        <button type="button" id="showMore" hidden>Show more</button>
-        <button type="button" id="retryMachines" hidden>Try again</button>
+        <button type="button" id="showMore" hidden>
+          Show more
+        </button>
+
+        <button type="button" id="retryMachines" hidden>
+          Try again
+        </button>
       </p>
 
-      <p><small>Machine information is provided by the course API. Contact us to confirm rental details.</small></p>
+      <p>
+        <small>Machine information is provided by the course API. Contact us to confirm rental details.</small>
+      </p>
+
     </section>
 
     <section>
       <h2>Book a machine</h2>
+
       <p>Contact us for rental enquiries, local delivery or pick-up from our yard in Kurikka.</p>
+
       <p><a href="contact.html">Contact us</a></p>
     </section>
+
   </main>
 
   <footer>
@@ -79,8 +99,6 @@
     <p><a href="contact.html#hours">Opening hours</a></p>
     <p><small>&copy; 2026 Kone-Kallio Oy. Student project, SEAMK Client side programming.</small></p>
   </footer>
-
-  <script src="script.js" defer></script>
 
 </body>
 </html>

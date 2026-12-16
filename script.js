@@ -1,20 +1,25 @@
 ﻿const API = "https://vectorsigma.org/briefer/api/v1";
 const CUSTOMER = 8;
 
-const TEST_MODE = "";
+// E3 - Local storage helpers
 
-const searchInput = document.getElementById("machineSearch");
-const machineTable = document.getElementById("machineTable");
-const machineList = document.getElementById("machineList");
-const searchStatus = document.getElementById("searchStatus");
-const showMore = document.getElementById("showMore");
-const retryMachines = document.getElementById("retryMachines");
+function savePreference(key, value) {
+  try {
+    localStorage.setItem(`kone-kallio-${key}`, value);
+  } catch {
+    // Continue if storage is unavailable.
+  }
+}
 
-let machines = [];
-let nextCursor = null;
-let total = 0;
-let loading = false;
-let failed = false;
+function readPreference(key) {
+  try {
+    return localStorage.getItem(`kone-kallio-${key}`) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+// E4 - API helpers
 
 function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -25,9 +30,26 @@ async function getJSON(url, statusElement) {
     const response = await fetch(url);
 
     if (response.status === 429 && attempt < 2) {
-      const seconds = Number(
-        response.headers.get("Retry-After") || 3
-      );
+      const retryAfter = response.headers.get("Retry-After");
+
+      let seconds = 3;
+
+      if (retryAfter !== null) {
+        const numeric = Number(retryAfter);
+
+        if (Number.isFinite(numeric)) {
+          seconds = Math.max(0, numeric);
+        } else {
+          const date = Date.parse(retryAfter);
+
+          if (Number.isFinite(date)) {
+            seconds = Math.max(
+              0,
+              Math.ceil((date - Date.now()) / 1000)
+            );
+          }
+        }
+      }
 
       statusElement.textContent =
         `Server busy. Trying again in ${seconds} seconds...`;
@@ -45,7 +67,7 @@ async function getJSON(url, statusElement) {
 }
 
 function formatPrice(price) {
-  if (price == null) {
+  if (price == null || !Number.isFinite(Number(price))) {
     return "Ask for price";
   }
 
@@ -60,11 +82,29 @@ function formatDate(date) {
     return "Ask for availability";
   }
 
-  return new Date(date + "T12:00")
-    .toLocaleDateString("fi-FI");
+  const parsed = new Date(date + "T12:00");
+
+  if (Number.isNaN(parsed.getTime())) {
+    return "Ask for availability";
+  }
+
+  return parsed.toLocaleDateString("fi-FI");
 }
 
 // E4 - Machine listing
+
+const searchInput = document.getElementById("machineSearch");
+const machineTable = document.getElementById("machineTable");
+const machineList = document.getElementById("machineList");
+const searchStatus = document.getElementById("searchStatus");
+const showMore = document.getElementById("showMore");
+const retryMachines = document.getElementById("retryMachines");
+
+let machines = [];
+let nextCursor = null;
+let total = 0;
+let loading = false;
+let failed = false;
 
 function renderMachines() {
   const query = searchInput.value.trim().toLowerCase();
@@ -82,6 +122,7 @@ function renderMachines() {
     const name = document.createElement("th");
     name.scope = "row";
     name.textContent = machine.name ?? "Unnamed machine";
+
     row.appendChild(name);
 
     const values = [
@@ -130,6 +171,7 @@ async function loadMachines(append = false) {
   failed = false;
 
   searchStatus.textContent = "Loading machines...";
+
   machineTable.setAttribute("aria-busy", "true");
 
   showMore.disabled = true;
@@ -140,19 +182,17 @@ async function loadMachines(append = false) {
 
     url.searchParams.set("customer", CUSTOMER);
 
-    if (TEST_MODE) {
-      url.searchParams.set("simulate", TEST_MODE);
-    }
-
     if (append && nextCursor) {
       url.searchParams.set("cursor", nextCursor);
     }
 
     const data = await getJSON(url, searchStatus);
 
+    const items = data.items ?? [];
+
     machines = append
-      ? [...machines, ...data.items]
-      : data.items;
+      ? [...machines, ...items]
+      : items;
 
     total = data.total ?? machines.length;
     nextCursor = data.next ?? null;
@@ -166,12 +206,14 @@ async function loadMachines(append = false) {
       "Machines could not be loaded. Please try again.";
 
     retryMachines.hidden = false;
+
     console.error(error);
 
   } finally {
     loading = false;
 
     machineTable.removeAttribute("aria-busy");
+
     showMore.disabled = false;
 
     renderMachines();
@@ -188,7 +230,15 @@ if (
 ) {
   searchStatus.setAttribute("role", "status");
 
-  searchInput.addEventListener("input", renderMachines);
+  // Restore saved search preference.
+
+  searchInput.value = readPreference("machine-search");
+
+  searchInput.addEventListener("input", () => {
+    savePreference("machine-search", searchInput.value);
+
+    renderMachines();
+  });
 
   showMore.addEventListener("click", () => {
     loadMachines(true);
@@ -201,19 +251,157 @@ if (
   loadMachines();
 }
 
-// E3 - Booking form
+// E3 - Custom booking form validation
 
 const bookingForm = document.getElementById("bookingForm");
 const formStatus = document.getElementById("formStatus");
 
 if (bookingForm && formStatus) {
-  bookingForm.addEventListener("submit", function (event) {
+  const customerName = document.getElementById("customerName");
+  const email = document.getElementById("email");
+  const machine = document.getElementById("machine");
+  const rentalDate = document.getElementById("rentalDate");
+  const delivery = document.getElementById("delivery");
+
+  const fields = [
+    customerName,
+    email,
+    machine,
+    rentalDate,
+    delivery
+  ];
+
+  function showError(field, message) {
+    const errorElement =
+      document.getElementById(`${field.id}Error`);
+
+    field.setAttribute("aria-invalid", "true");
+
+    if (errorElement) {
+      errorElement.textContent = message;
+      errorElement.hidden = false;
+    }
+  }
+
+  function clearError(field) {
+    const errorElement =
+      document.getElementById(`${field.id}Error`);
+
+    field.removeAttribute("aria-invalid");
+
+    if (errorElement) {
+      errorElement.textContent = "";
+      errorElement.hidden = true;
+    }
+  }
+
+  function validateField(field) {
+    clearError(field);
+
+    const value = field.value.trim();
+
+    if (field === customerName && !value) {
+      showError(field, "Please enter your full name.");
+      return false;
+    }
+
+    if (field === email) {
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!emailPattern.test(value) || field.validity.typeMismatch) {
+        showError(
+          field,
+          "Please enter a valid email address."
+        );
+
+        return false;
+      }
+    }
+
+    if (field === machine && !value) {
+      showError(field, "Please select a machine.");
+      return false;
+    }
+
+    if (field === rentalDate && !value) {
+      showError(field, "Please select a rental date.");
+      return false;
+    }
+
+    if (field === delivery && !value) {
+      showError(field, "Please select a delivery method.");
+      return false;
+    }
+
+    return true;
+  }
+
+  // Restore delivery preference without storing personal data.
+
+  const savedDelivery = readPreference("delivery-method");
+
+  if (
+    Array.from(delivery.options).some(
+      option => option.value === savedDelivery
+    )
+  ) {
+    delivery.value = savedDelivery;
+  }
+
+  delivery.addEventListener("change", () => {
+    savePreference("delivery-method", delivery.value);
+  });
+
+  fields.forEach(field => {
+    field.addEventListener("input", () => {
+      if (field.getAttribute("aria-invalid") === "true") {
+        validateField(field);
+      }
+    });
+
+    field.addEventListener("change", () => {
+      if (field.getAttribute("aria-invalid") === "true") {
+        validateField(field);
+      }
+    });
+  });
+
+  bookingForm.addEventListener("submit", event => {
     event.preventDefault();
 
+    let firstError = null;
+
+    fields.forEach(field => {
+      const valid = validateField(field);
+
+      if (!valid && firstError === null) {
+        firstError = field;
+      }
+    });
+
+    if (firstError) {
+      formStatus.dataset.state = "error";
+
+      formStatus.textContent =
+        "Please correct the highlighted fields.";
+
+      firstError.focus();
+
+      return;
+    }
+
+    savePreference("delivery-method", delivery.value);
+
+    formStatus.dataset.state = "success";
+
     formStatus.textContent =
-      "Thank you! Your demo booking request has been completed. No real booking was sent.";
+      `Your demo booking request is ready: ${machine.value}, ` +
+      `${formatDate(rentalDate.value)}, ${delivery.value}. ` +
+      "No real booking was sent.";
 
     bookingForm.reset();
+
+    delivery.value = readPreference("delivery-method");
   });
 }
 
@@ -232,7 +420,8 @@ const retryCustomer =
   document.getElementById("retryCustomer");
 
 async function loadCustomer() {
-  customerStatus.textContent = "Loading contact details...";
+  customerStatus.textContent =
+    "Loading contact details...";
 
   retryCustomer.hidden = true;
   retryCustomer.disabled = true;
@@ -258,7 +447,9 @@ async function loadCustomer() {
     details.forEach(detail => {
       if (detail) {
         const line = document.createElement("div");
+
         line.textContent = detail;
+
         customerDetails.appendChild(line);
       }
     });
@@ -271,6 +462,7 @@ async function loadCustomer() {
       const row = document.createElement("tr");
 
       const day = document.createElement("td");
+
       day.textContent = hour.days ?? "Not specified";
 
       const time = document.createElement("td");
@@ -280,18 +472,22 @@ async function loadCustomer() {
         : "Ask for opening hours";
 
       row.append(day, time);
+
       openingHours.appendChild(row);
     });
 
     if (hours.length === 0) {
       const row = document.createElement("tr");
+
       const cell = document.createElement("td");
 
       cell.colSpan = 2;
+
       cell.textContent =
         "Opening hours are not available.";
 
       row.appendChild(cell);
+
       openingHours.appendChild(row);
     }
 
@@ -303,10 +499,12 @@ async function loadCustomer() {
       "Contact details could not be loaded. Please try again.";
 
     retryCustomer.hidden = false;
+
     console.error(error);
 
   } finally {
     retryCustomer.disabled = false;
+
     customerDetails.removeAttribute("aria-busy");
   }
 }
@@ -408,10 +606,7 @@ async function loadCampaign() {
   } catch (error) {
     promo.hidden = true;
 
-    console.warn(
-      "Campaign could not be loaded:",
-      error
-    );
+    console.warn("Campaign could not be loaded:", error);
   }
 }
 
@@ -420,11 +615,11 @@ loadCampaign();
 // E8 - Advanced technology
 // Service Worker registration
 
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register(
-    "/web-course/sw.js",
-    { scope: "/web-course/" }
-  )
+if (
+  "serviceWorker" in navigator &&
+  window.isSecureContext
+) {
+  navigator.serviceWorker.register("./sw.js")
     .then(registration => {
       console.log(
         "Service Worker registered successfully:",
@@ -432,7 +627,7 @@ if ("serviceWorker" in navigator) {
       );
     })
     .catch(error => {
-      console.error(
+      console.warn(
         "Service Worker registration failed:",
         error
       );
