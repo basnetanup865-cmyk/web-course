@@ -10,26 +10,64 @@ type SortOrder =
   | 'weight-asc'
   | 'weight-desc'
 
+function readPreference(key: string): string {
+  try {
+    return localStorage.getItem(`kone-kallio-${key}`) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+function savePreference(key: string, value: string) {
+  try {
+    localStorage.setItem(`kone-kallio-${key}`, value)
+  } catch {
+    // Continue when storage is unavailable.
+  }
+}
+
+function getSavedSortOrder(): SortOrder {
+  const saved = readPreference('machine-sort')
+
+  switch (saved) {
+    case 'price-asc':
+    case 'price-desc':
+    case 'weight-asc':
+    case 'weight-desc':
+      return saved
+
+    default:
+      return 'default'
+  }
+}
+
 function MachineRow({ machine }: { machine: Machine }) {
   return (
     <tr>
-      <td>
+      <th scope="row">
         <Link to={`/item/${machine.id}`}>
           {machine.name}
         </Link>
-      </td>
+      </th>
+
       <td>{machine.type}</td>
       <td>{machine.weight_kg} kg</td>
       <td>{machine.price_day} €</td>
       <td>{machine.available_from}</td>
-      <td>{machine.accessories?.join(', ') || 'None listed'}</td>
+
+      <td>
+        {machine.accessories?.join(', ') || 'None listed'}
+      </td>
     </tr>
   )
 }
 
 function MachineDetails({ machines }: { machines: Machine[] }) {
   const { id } = useParams()
-  const machine = machines.find(item => String(item.id) === id)
+
+  const machine = machines.find(
+    item => String(item.id) === id
+  )
 
   if (!machine) {
     return (
@@ -43,25 +81,32 @@ function MachineDetails({ machines }: { machines: Machine[] }) {
   return (
     <section>
       <h1>{machine.name}</h1>
+
       <p>Type: {machine.type}</p>
       <p>Weight: {machine.weight_kg} kg</p>
       <p>Price per day: {machine.price_day} €</p>
       <p>Available from: {machine.available_from}</p>
+
       <p>
         Accessories: {machine.accessories?.join(', ') || 'None listed'}
       </p>
+
       <p>
         <a href="../contact.html">Booking enquiries</a>
       </p>
+
       <Link to="/">Back to machines</Link>
     </section>
   )
 }
 
 function App() {
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(
+    () => readPreference('machine-search')
+  )
+
   const [sortOrder, setSortOrder] =
-    useState<SortOrder>('default')
+    useState<SortOrder>(getSavedSortOrder)
 
   const {
     data,
@@ -81,7 +126,9 @@ function App() {
       .includes(search.trim().toLowerCase())
   )
 
-  // Week 5 client change request: price and weight sorting
+  // Week 5 client change request:
+  // Sort machines by price and weight.
+
   const sortedMachines = [...filteredMachines].sort((a, b) => {
     switch (sortOrder) {
       case 'price-asc':
@@ -104,14 +151,37 @@ function App() {
   return (
     <>
       <header>
-        <p className="brand">Kone-Kallio Oy</p>
+        <a href="../index.html">
+          <img
+            src="../images/logo.png"
+            alt="Kone-Kallio Oy machine rental"
+            width="200"
+          />
+        </a>
+
+        <p>
+          Building and garden machines for rent in Kurikka
+        </p>
 
         <nav aria-label="Main navigation">
           <ul>
-            <li><a href="../index.html">Home</a></li>
-            <li><a href="../about.html">About</a></li>
-            <li><Link to="/" aria-current="page">Machines</Link></li>
-            <li><a href="../contact.html">Contact</a></li>
+            <li>
+              <a href="../index.html">Home</a>
+            </li>
+
+            <li>
+              <a href="../about.html">About us</a>
+            </li>
+
+            <li>
+              <Link to="/" aria-current="page">
+                Machines
+              </Link>
+            </li>
+
+            <li>
+              <a href="../contact.html">Contact</a>
+            </li>
           </ul>
         </nav>
       </header>
@@ -127,6 +197,7 @@ function App() {
         {isPending && (
           <>
             <h1>Rental machines</h1>
+
             <p role="status">
               {failureCount > 0
                 ? 'Could not load machines. Retrying...'
@@ -138,6 +209,7 @@ function App() {
         {isError && (
           <>
             {!data && <h1>Rental machines</h1>}
+
             <p role="alert">
               Could not load machines. Please try again.
             </p>
@@ -161,106 +233,146 @@ function App() {
             <Route
               path="/"
               element={
-                <section>
+                <>
                   <h1>Rental machines</h1>
 
                   <p>
                     Compare machines by weight, daily price
-                    and availability.
+                    and availability. Contact us to confirm
+                    prices and book a machine.
                   </p>
 
-                  <div className="machine-controls">
-                    <div>
-                      <label htmlFor="machineSearch">
-                        Search machines by name or type
-                      </label>
+                  <section>
+                    <h2>Find a machine</h2>
 
-                      <input
-                        id="machineSearch"
-                        type="search"
-                        placeholder="Search machines..."
-                        value={search}
-                        onChange={event =>
-                          setSearch(event.target.value)
-                        }
-                      />
+                    <div className="machine-controls">
+                      <div>
+                        <label htmlFor="machineSearch">
+                          Search machines by name or type
+                        </label>
+
+                        <input
+                          id="machineSearch"
+                          type="search"
+                          placeholder="Search machines..."
+                          value={search}
+                          onChange={event => {
+                            const value = event.target.value
+
+                            setSearch(value)
+
+                            savePreference(
+                              'machine-search',
+                              value
+                            )
+                          }}
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="machineSort">
+                          Sort machines by
+                        </label>
+
+                        <select
+                          id="machineSort"
+                          value={sortOrder}
+                          onChange={event => {
+                            const value =
+                              event.target.value as SortOrder
+
+                            setSortOrder(value)
+
+                            savePreference(
+                              'machine-sort',
+                              value
+                            )
+                          }}
+                        >
+                          <option value="default">
+                            Default order
+                          </option>
+
+                          <option value="price-asc">
+                            Price: Low to high
+                          </option>
+
+                          <option value="price-desc">
+                            Price: High to low
+                          </option>
+
+                          <option value="weight-asc">
+                            Weight: Lightest first
+                          </option>
+
+                          <option value="weight-desc">
+                            Weight: Heaviest first
+                          </option>
+                        </select>
+                      </div>
                     </div>
 
-                    <div>
-                      <label htmlFor="machineSort">
-                        Sort machines by
-                      </label>
+                    <p role="status">
+                      Showing {sortedMachines.length} of {machines.length} machines.
+                    </p>
 
-                      <select
-                        id="machineSort"
-                        value={sortOrder}
-                        onChange={event =>
-                          setSortOrder(
-                            event.target.value as SortOrder
-                          )
-                        }
+                    {sortedMachines.length === 0 && (
+                      <p>
+                        {machines.length === 0
+                          ? 'No rental machines are available right now.'
+                          : 'No machines match your search.'}
+                      </p>
+                    )}
+
+                    {sortedMachines.length > 0 && (
+                      <div
+                        className="table-wrapper"
+                        tabIndex={0}
+                        role="region"
+                        aria-label="Rental machines table"
                       >
-                        <option value="default">
-                          Default order
-                        </option>
+                        <table>
+                          <caption>
+                            Rental machines from the course API
+                          </caption>
 
-                        <option value="price-asc">
-                          Price: Low to high
-                        </option>
+                          <thead>
+                            <tr>
+                              <th scope="col">Machine</th>
+                              <th scope="col">Type</th>
+                              <th scope="col">Weight</th>
+                              <th scope="col">Price per day</th>
+                              <th scope="col">Available from</th>
+                              <th scope="col">Accessories</th>
+                            </tr>
+                          </thead>
 
-                        <option value="price-desc">
-                          Price: High to low
-                        </option>
+                          <tbody>
+                            {sortedMachines.map(machine => (
+                              <MachineRow
+                                key={machine.id}
+                                machine={machine}
+                              />
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </section>
 
-                        <option value="weight-asc">
-                          Weight: Lightest first
-                        </option>
+                  <section>
+                    <h2>Ready to rent?</h2>
 
-                        <option value="weight-desc">
-                          Weight: Heaviest first
-                        </option>
-                      </select>
-                    </div>
-                  </div>
+                    <p>
+                      Contact us to confirm machine availability,
+                      rental dates and delivery options.
+                    </p>
 
-                  <p role="status">
-                    Showing {sortedMachines.length} of {machines.length} machines.
-                  </p>
-
-                  {sortedMachines.length === 0 && (
-                    <p>No machines found.</p>
-                  )}
-
-                  {sortedMachines.length > 0 && (
-                    <div className="table-wrapper">
-                      <table>
-                        <caption>
-                          Rental machines from the course API
-                        </caption>
-
-                        <thead>
-                          <tr>
-                            <th scope="col">Machine</th>
-                            <th scope="col">Type</th>
-                            <th scope="col">Weight</th>
-                            <th scope="col">Price per day</th>
-                            <th scope="col">Available from</th>
-                            <th scope="col">Accessories</th>
-                          </tr>
-                        </thead>
-
-                        <tbody>
-                          {sortedMachines.map(machine => (
-                            <MachineRow
-                              key={machine.id}
-                              machine={machine}
-                            />
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </section>
+                    <a href="../contact.html">
+                      Contact us for booking
+                    </a>
+                  </section>
+                </>
               }
             />
 
@@ -283,7 +395,26 @@ function App() {
       </main>
 
       <footer>
-        <p>Kone-Kallio Oy | Kurikka, Finland</p>
+        <p>Kone-Kallio Oy · Kurikka</p>
+
+        <p>
+          <a href="../contact.html">
+            Contact information
+          </a>
+        </p>
+
+        <p>
+          <a href="../contact.html#hours">
+            Opening hours
+          </a>
+        </p>
+
+        <p>
+          <small>
+            &copy; 2026 Kone-Kallio Oy. Student project,
+            SEAMK Client side programming.
+          </small>
+        </p>
       </footer>
     </>
   )
